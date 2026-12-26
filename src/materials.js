@@ -81,16 +81,20 @@ export function frosted(m, line) {
       .replace('#include <common>', `#include <common>\nvarying vec3 vOwn;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = vOwn.y - (${line.toFixed(1)});
-        float n = frostNoise(vOwn);
-        float frost = vOwn.y > 0.8 ? 0.0 : max(smoothstep(0.62, 0.3, up / 9.5 - (n - 0.5) * 1.5), smoothstep(0.5, 0.66, n) * 0.75);
-        float grains = noise3(vOwn * 16.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.94, 1.0) * (0.72 + 0.4 * grains), frost);`)
+        float frost = 0.0;
+        if (vOwn.y < 0.8) {
+          float n = frostNoise(vOwn);
+          frost = max(smoothstep(0.62, 0.3, up / 9.5 - (n - 0.5) * 1.5), smoothstep(0.5, 0.66, n) * 0.75);
+          if (frost > 0.02) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.94, 1.0) * (0.72 + 0.4 * noise3(vOwn * 16.0)), frost);
+        }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor + 0.12, 0.85, frost);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, frost);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec3 q = vOwn * 7.0; float e = 0.35; float n0 = noise3(q);
-        vec3 slope = vec3(noise3(q + vec3(e, 0.0, 0.0)) - n0, noise3(q + vec3(0.0, e, 0.0)) - n0, noise3(q + vec3(0.0, 0.0, e)) - n0);
-        normal = normalize(normal - (viewMatrix * vec4(slope, 0.0)).xyz * 1.5 * frost);`);
+        if (frost > 0.02) {
+          vec3 q = vOwn * 7.0; float e = 0.35; float n0 = noise3(q);
+          vec3 slope = vec3(noise3(q + vec3(e, 0.0, 0.0)) - n0, noise3(q + vec3(0.0, e, 0.0)) - n0, noise3(q + vec3(0.0, 0.0, e)) - n0);
+          normal = normalize(normal - (viewMatrix * vec4(slope, 0.0)).xyz * 1.5 * frost);
+        }`);
   };
   return m;
 }
@@ -108,12 +112,14 @@ export function sparkling(m, amount = 1, tall = 1) {
         vec3 slope = vec3(noise3(q + vec3(e, 0.0, 0.0)) - n0, noise3(q + vec3(0.0, e, 0.0)) - n0, noise3(q + vec3(0.0, 0.0, e)) - n0);
         normal = normalize(normal - (viewMatrix * vec4(slope, 0.0)).xyz * 0.9);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        vec3 cell = floor(vOwn * 13.0);
-        vec3 face = normalize(vec3(hash3(cell), hash3(cell + 7.1), hash3(cell + 13.7)) - 0.5);
-        vec3 toEye = normalize((vec4(vViewPosition, 0.0) * viewMatrix).xyz);
-        float flash = pow(max(dot(face, normalize(toEye + vec3(0.2, 0.9, -0.3))), 0.0), 90.0);
         float far = 1.0 - smoothstep(3.0, 11.0, length(vViewPosition));
-        totalEmissiveRadiance += vec3(0.75, 0.9, 1.0) * flash * 2.2 * far * ${amount.toFixed(2)};`);
+        if (far > 0.0) {
+          vec3 cell = floor(vOwn * 13.0);
+          vec3 face = normalize(vec3(hash3(cell), hash3(cell + 7.1), hash3(cell + 13.7)) - 0.5);
+          vec3 toEye = normalize((vec4(vViewPosition, 0.0) * viewMatrix).xyz);
+          float flash = pow(max(dot(face, normalize(toEye + vec3(0.2, 0.9, -0.3))), 0.0), 90.0);
+          totalEmissiveRadiance += vec3(0.75, 0.9, 1.0) * flash * 2.2 * far * ${amount.toFixed(2)};
+        }`);
   };
   return m;
 }

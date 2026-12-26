@@ -163,6 +163,7 @@ export function go(i) {
   lake.step(0, now, left, 1);
   if (p.look) lookAt([p.look[0], p.id === 'table' ? p.look[1] : p.id === 'lake' ? p.look[1] : base() + p.look[1], p.look[2]]);
   else [me.yaw, me.pitch] = p.facing.map(rad);
+  snow.hall.visible = p.id === 'ice'; // nobody sees it from anywhere else
   M.foam.bumpScale = p.id === 'wind' ? 0.9 : 0; // from afar the cells would only shimmer
   document.body.dataset.place = p.id;
   document.querySelectorAll('nav button').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
@@ -447,7 +448,8 @@ if (!still) {
     const dt = Math.min(0.06, (t - last) / 1000 || 0.016);
     keepUp(t - last);
     last = t;
-    renderer.shadowMap.needsUpdate = turnOf++ % (renderer.xr.isPresenting ? 8 : 3) === 0; // the shadows move slowly
+    const buried = PLACES[place].id === 'ice' || PLACES[place].id === 'lake'; // the lamp does not reach there
+    renderer.shadowMap.needsUpdate = turnOf++ % (buried ? 60 : renderer.xr.isPresenting ? 8 : 3) === 0; // the shadows move slowly
     frame(dt);
     if (sound) sound.wind.gain.setTargetAtTime(place === 2 ? 0.05 + Math.abs(Math.sin(angle)) * 0.35 * Math.min(1, speed) : 0.03, sound.ctx.currentTime, 0.1);
     renderer.render(scene, camera);
