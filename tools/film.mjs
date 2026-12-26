@@ -37,16 +37,33 @@ for (const [k, s] of spec.shots.entries()) {
   const frames = Math.round(s.seconds * spec.fps);
   const t0 = Date.now();
   for (let i = 0; i < frames; i++) {
-    const draw = i % every === 0;
-    const url = await p.evaluate(({ t, dt, draw, warmth }) => {
+    const file = path.join(out, `f${String(n).padStart(5, '0')}.jpg`);
+    const draw = i % every === 0 && !fs.existsSync(file); // pictures already made are kept
+    const url = await p.evaluate(({ t, dt, draw, warmth, shrink, melt, wire }) => {
       const W = window.world;
       window.path(t);
       if (warmth) { const [a, b, t0, t1] = warmth; W.set({ warmth: a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) }); }
+      if (melt) W.set({ left: melt[0] + (melt[1] - melt[0]) * Math.min(1, Math.max(0, (t - melt[2]) / (melt[3] - melt[2]))) });
+      if (shrink) W.set({ shrink: Math.min(1, Math.max(0, (t - shrink[0]) / (shrink[1] - shrink[0]))) });
       if (!draw) { W.frame(dt / 2); W.frame(dt / 2); return null; }
+      if (!wire) { W.tick(dt); return W.renderer.domElement.toDataURL('image/jpeg', 0.94); }
+      // the drawing (lines) and the finished picture, with a line that sweeps from one to the other
+      const R = W.renderer, w = innerWidth, h = innerHeight;
       W.tick(dt);
-      return W.renderer.domElement.toDataURL('image/jpeg', 0.94);
-    }, { t: i / spec.fps, dt: (s.pace ?? 1) / spec.fps, draw, warmth: s.heat });
-    if (url) fs.writeFileSync(path.join(out, `f${String(n).padStart(5, '0')}.jpg`), Buffer.from(url.slice(23), 'base64'));
+      const cut = Math.round(w * Math.min(1, Math.max(0, (t - wire[0]) / (wire[1] - wire[0]))));
+      if (cut < w) {
+        const lines = window.lines ??= W.lines();
+        const bg = W.scene.background;
+        R.setScissorTest(true); R.setScissor(cut, 0, w - cut, h);
+        W.scene.background = lines.back; W.scene.overrideMaterial = lines.material;
+        R.render(W.scene, W.camera);
+        W.scene.background = bg; W.scene.overrideMaterial = null;
+        R.setScissorTest(false);
+      }
+      return R.domElement.toDataURL('image/jpeg', 0.94);
+    }, { t: i / spec.fps, dt: (s.pace ?? 1) / spec.fps, draw, warmth: s.heat, shrink: s.shrink, melt: s.melt, wire: s.wire });
+    if (url && s.page) await p.screenshot({ path: file, type: 'jpeg', quality: 94 });
+    else if (url) fs.writeFileSync(file, Buffer.from(url.slice(23), 'base64'));
     n++;
   }
   console.log(`shot ${k}: ${frames} pictures, ${((Date.now() - t0) / 1000).toFixed(1)} s`);

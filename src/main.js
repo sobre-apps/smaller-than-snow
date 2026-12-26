@@ -8,6 +8,7 @@ import { buildRoom, buildSnow, bump, inArm, LAMP } from './room.js';
 import { flakeOutline, merge, polar, rad, slab, spin } from './shapes.js';
 import { makeLake } from './water.js';
 import { makeSigns } from './vr.js';
+import { buildCone, buildFrost } from './growth.js';
 
 const K = 0.22; // one millimetre of the engine is 22 cm for the visitor
 const params = new URLSearchParams(location.search);
@@ -37,9 +38,14 @@ scene.add(world);
 const { room, step: stepRoom } = buildRoom(M);
 const machine = buildEngine(M);
 const snow = buildSnow(M);
+snow.hall.add(buildFrost());
+const cone = buildCone(); // it fell from the tree, and gives the size
+cone.rotation.set(1.32, 0.95, 0.2, 'YXZ');
+cone.position.set(-165, 0, 178);
+cone.position.y = -4.6 - new THREE.Box3().setFromObject(cone, true).min.y; // it lies on the table
 const lake = makeLake(machine.holes, machine.legs);
 const air = makeAir(params.has('few') ? 1500 : 5600);
-world.add(room, machine.root, snow.block, snow.hall, lake.group);
+world.add(cone, room, machine.root, snow.block, snow.hall, lake.group);
 machine.engine.add(air.points);
 
 // A small brass deck beside the crankshaft, and a floe of ice on the lake
@@ -398,7 +404,7 @@ document.getElementById('enter').addEventListener('click', () => {
   document.body.classList.add('going');
   if (calm) { shrink = 1; size(); document.body.classList.add('inside'); } else shrinking = true;
 });
-renderer.xr.addEventListener('sessionstart', () => { rig.rotation.y = me.yaw; });
+renderer.xr.addEventListener('sessionstart', () => { rig.rotation.y = me.yaw; renderer.xr.setFoveation(1); });
 navigator.xr?.isSessionSupported('immersive-vr').then((yes) => { if (yes) document.body.append(VRButton.createButton(renderer)); }).catch(() => {});
 
 window.world = {
@@ -411,6 +417,7 @@ window.world = {
     for (let i = 0; i < parts; i++) frame(dt / parts);
     renderer.render(scene, camera);
   },
+  lines: () => ({ back: new THREE.Color('#0d2747'), material: new THREE.MeshBasicMaterial({ color: '#8fc4ff', wireframe: true, transparent: true, opacity: 0.17, depthWrite: false, fog: false }) }), // the drawing under the picture
   frame, go, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
 };
 // Smooth on any machine: the picture gets a little softer when the machine cannot follow, and sharper when it can
@@ -440,7 +447,7 @@ if (!still) {
     const dt = Math.min(0.06, (t - last) / 1000 || 0.016);
     keepUp(t - last);
     last = t;
-    renderer.shadowMap.needsUpdate = turnOf++ % 3 === 0; // the shadows move slowly
+    renderer.shadowMap.needsUpdate = turnOf++ % (renderer.xr.isPresenting ? 8 : 3) === 0; // the shadows move slowly
     frame(dt);
     if (sound) sound.wind.gain.setTargetAtTime(place === 2 ? 0.05 + Math.abs(Math.sin(angle)) * 0.35 * Math.min(1, speed) : 0.03, sound.ctx.currentTime, 0.1);
     renderer.render(scene, camera);
