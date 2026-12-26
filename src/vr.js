@@ -11,7 +11,7 @@ function panel(w, h, draw) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, toneMapped: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 20;
   m.redraw = (...a) => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height, ...a); t.needsUpdate = true; };
   return m;
@@ -93,7 +93,7 @@ export function makeSigns(renderer, rig, names, act) {
   let current = 0;
   const show = (m, state) => { if (m.userData.state !== state) { m.userData.state = state; m.redraw(state); } };
   return {
-    here(i) { current = i; group.position.set(-1.35, 0, -1.55); group.rotation.y = 0.72; },
+    here(i) { current = i; group.position.set(-0.7, 0.72, -0.8); group.scale.setScalar(0.52); group.rotation.y = 0.72; }, // close to the visitor, so that no wall comes between
     say(title, words) { text.redraw(title, words); },
     step() {
       if (!renderer.xr.isPresenting) return;

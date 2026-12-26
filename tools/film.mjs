@@ -17,6 +17,7 @@ for (const [k, s] of spec.shots.entries()) {
   await p.evaluate(({ s, w, h }) => {
     const W = window.world;
     if (s.warmth !== undefined) W.set({ warmth: s.warmth });
+    if (s.page) document.body.classList.add('inside');
     if (s.fov) { W.camera.fov = s.fov; W.camera.updateProjectionMatrix(); }
     for (let i = 0; i < (s.before ?? 3) * 20; i++) W.frame(0.05);
     window.path = (t) => { // eased between the keys of the camera
@@ -42,7 +43,7 @@ for (const [k, s] of spec.shots.entries()) {
     const url = await p.evaluate(({ t, dt, draw, warmth, shrink, melt, wire }) => {
       const W = window.world;
       window.path(t);
-      if (warmth) { const [a, b, t0, t1] = warmth; W.set({ warmth: a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) }); }
+      if (warmth) { const [a, b, t0, t1] = warmth; W.setWarmth(Math.round(a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))))); }
       if (melt) W.set({ left: melt[0] + (melt[1] - melt[0]) * Math.min(1, Math.max(0, (t - melt[2]) / (melt[3] - melt[2]))) });
       if (shrink) W.set({ shrink: Math.min(1, Math.max(0, (t - shrink[0]) / (shrink[1] - shrink[0]))) });
       if (!draw) { W.frame(dt / 2); W.frame(dt / 2); return null; }

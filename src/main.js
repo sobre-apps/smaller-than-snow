@@ -418,7 +418,7 @@ window.world = {
     renderer.render(scene, camera);
   },
   lines: () => ({ back: new THREE.Color('#0d2747'), material: new THREE.MeshBasicMaterial({ color: '#8fc4ff', wireframe: true, transparent: true, opacity: 0.17, depthWrite: false, fog: false }) }), // the drawing under the picture
-  frame, go, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
+  frame, go, setWarmth, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
 };
 // Smooth on any machine: the picture gets a little softer when the machine cannot follow, and sharper when it can
 const best = Math.min(window.devicePixelRatio || 1, 1.75);
