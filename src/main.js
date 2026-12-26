@@ -149,6 +149,7 @@ const lookAt = (p) => {
 };
 export function go(i) {
   place = i;
+  if (i) { shrink = 1; shrinking = false; size(); document.body.classList.add('inside'); }
   const p = PLACES[i];
   me.x = p.at[1] * Math.cos(rad(p.at[0]));
   me.y = p.at[1] * Math.sin(rad(p.at[0]));
@@ -162,6 +163,35 @@ export function go(i) {
   if (renderer.xr.isPresenting) rig.rotation.y = me.yaw;
   signs.here(i);
   words(true);
+}
+
+// ---------- Shrinking ----------
+// The visit starts at the size of a person, sitting at the table. `shrink` goes from 0 (a person) to 1 (eight millimetres).
+let shrink = still ? 1 : 0;
+let shrinking = false;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eyeNow = new THREE.Vector3();
+const aimNow = new THREE.Vector3();
+function person() {
+  const tall = innerWidth < innerHeight;
+  const e = shrink * shrink * shrink * (shrink * (6 * shrink - 15) + 10);
+  const small = PLACES[0];
+  const x1 = small.at[1] * Math.cos(rad(small.at[0]));
+  const z1 = -small.at[1] * Math.sin(rad(small.at[0]));
+  const y1 = small.floor() + EYE / K;
+  const [x0, y0, z0] = tall ? [330, 470, 830] : [430, 380, 640];
+  const h = Math.exp(Math.log(y0) + (Math.log(y1 + 4) - Math.log(y0)) * e) - 4 * e; // each second divides the height by the same number
+  const far = (h - y1) / (y0 - y1);
+  const side = 0.72 * far + 0.28 * (1 - e);
+  eyeNow.set(x1 + (x0 - x1) * side, h, z1 + (z0 - z1) * side);
+  const a = tall ? [0, 235, 0] : [-150, 128, 0];
+  aimNow.set(a[0] + (small.look[0] - a[0]) * e, a[1] + (small.look[1] - a[1]) * e, 0);
+  rig.position.set(0, 0, 0);
+  camera.position.copy(eyeNow).multiplyScalar(K);
+  camera.lookAt(aimNow.multiplyScalar(K));
+  const wide = tall ? 84 : 68;
+  camera.fov = (tall ? 44 : 34) + (wide - (tall ? 44 : 34)) * e;
+  camera.updateProjectionMatrix();
 }
 
 // ---------- Time ----------
@@ -285,6 +315,11 @@ function frame(dt) {
     camera.position.set(0, EYE, 0);
     camera.rotation.set(me.pitch, me.yaw, 0, 'YXZ');
   }
+  if (shrinking) {
+    shrink = Math.min(1, shrink + dt / 4.2);
+    if (shrink === 1) { shrinking = false; size(); document.body.classList.add('inside'); }
+  }
+  if (place === 0 && shrink < 1 && !renderer.xr.isPresenting) person();
   // Light of the place
   envNow += (p.env - envNow) * (still ? 1 : Math.min(1, dt * 4));
   scene.environmentIntensity = envNow;
@@ -354,11 +389,15 @@ soundButton.addEventListener('click', () => {
 size();
 go(Number(params.get('place') || 0));
 if (params.has('left')) left = Number(params.get('left'));
+if (params.has('shrink')) shrink = Number(params.get('shrink'));
 if (params.has('turn')) angle = rad(Number(params.get('turn')));
 if (params.has('spot')) { const [a, d] = params.get('spot').split(',').map(Number); me.x = d * Math.cos(rad(a)); me.y = d * Math.sin(rad(a)); }
 if (params.has('yaw')) me.yaw = rad(Number(params.get('yaw')));
 if (params.has('pitch')) me.pitch = rad(Number(params.get('pitch')));
-document.getElementById('enter').addEventListener('click', () => { document.body.classList.add('inside'); });
+document.getElementById('enter').addEventListener('click', () => {
+  document.body.classList.add('going');
+  if (calm) { shrink = 1; size(); document.body.classList.add('inside'); } else shrinking = true;
+});
 renderer.xr.addEventListener('sessionstart', () => { rig.rotation.y = me.yaw; });
 navigator.xr?.isSessionSupported('immersive-vr').then((yes) => { if (yes) document.body.append(VRButton.createButton(renderer)); }).catch(() => {});
 
@@ -372,7 +411,7 @@ window.world = {
     for (let i = 0; i < parts; i++) frame(dt / parts);
     renderer.render(scene, camera);
   },
-  frame, go, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; },
+  frame, go, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
 };
 // Smooth on any machine: the picture gets a little softer when the machine cannot follow, and sharper when it can
 const best = Math.min(window.devicePixelRatio || 1, 1.75);

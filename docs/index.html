@@ -15,13 +15,17 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #120c09; color: var(--ink); font: 400 17px/1.5 "Instrument Sans", system-ui, "Segoe UI", sans-serif; }
 canvas { position: fixed; inset: 0; z-index: 0; touch-action: none; outline: none; }
 #title, #panel { z-index: 1; }
-#title { position: fixed; left: clamp(20px, 5vw, 72px); top: clamp(20px, 7vh, 72px); max-width: 620px; }
+#title::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 62vh; z-index: -1; pointer-events: none; background: linear-gradient(rgba(12,8,6,.82), rgba(12,8,6,.5) 45%, transparent); }
+@media (min-width: 800px) { #title::before { inset: 0 auto 0 0; width: 62vw; height: auto; background: linear-gradient(90deg, rgba(12,8,6,.8), rgba(12,8,6,.45) 55%, transparent); } }
+#title { position: fixed; left: clamp(20px, 5vw, 72px); right: clamp(20px, 5vw, 72px); top: clamp(20px, 7vh, 72px); max-width: 620px; }
 #title h1 { margin: 0; font-size: clamp(38px, 6.2vw, 82px); line-height: 1; letter-spacing: -.02em; font-weight: 700; }
 #title p { margin: 16px 0 22px; max-width: 34ch; font-size: clamp(17px, 1.6vw, 21px); color: var(--dim); }
 button { font: inherit; color: inherit; cursor: pointer; }
 #enter { background: var(--amber); color: #24130a; border: 0; border-radius: 999px; padding: 13px 26px; font-weight: 700; }
 #panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 60px clamp(16px, 4vw, 48px) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(12,8,6,.82)); display: none; }
 .inside #panel { display: block; }
+#title { transition: opacity .5s; }
+.going #title { opacity: 0; pointer-events: none; }
 .inside #title { display: none; }
 #caption { margin: 0 0 14px; max-width: 62ch; font-size: clamp(17px, 1.5vw, 20px); text-wrap: pretty; }
 #row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: space-between; }
@@ -37,8 +41,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 <body>
 <section id="title">
   <h1>Smaller Than Snow</h1>
-  <p>Shrink to eight millimetres and walk through an engine that runs on snow.</p>
-  <button id="enter" type="button">Walk in</button>
+  <p>This engine runs on a bowl of snow. Become eight millimetres tall and walk through it.</p>
+  <button id="enter" type="button">Shrink me</button>
 </section>
 <section id="panel">
   <p id="caption" aria-live="polite"></p>
