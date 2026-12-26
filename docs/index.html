@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smaller Than Snow</title>
+<meta name="claude:search" content="A walkable 3D world, also in a headset with WebXR. The visitor is eight millimetres tall and walks through a small Stirling engine that runs on a bowl of snow: between its copper fins, in the wind of its air chamber, in an ice hall under its cold plate, on a lake of meltwater and beside its crankshaft. Dark room, warm lamp, snowy night at the window. An explorable explanation of a heat engine.">
+<link rel="icon" href="data:,">
+<meta name="description" content="Shrink to eight millimetres and walk through an engine that runs on snow.">
+<style>
+@font-face { font-family: "Instrument Sans"; src: url(fonts/InstrumentSans-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/InstrumentSans-Bold.ttf); font-weight: 700; font-display: swap; }
+:root { color-scheme: dark; --ink: #f3ede4; --dim: #c9bfb1; --line: rgba(243,237,228,.28); --amber: #ffb56b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120c09; color: var(--ink); font: 400 17px/1.5 "Instrument Sans", system-ui, "Segoe UI", sans-serif; }
+canvas { position: fixed; inset: 0; z-index: 0; touch-action: none; outline: none; }
+#title, #panel { z-index: 1; }
+#title { position: fixed; left: clamp(20px, 5vw, 72px); top: clamp(20px, 7vh, 72px); max-width: 620px; }
+#title h1 { margin: 0; font-size: clamp(38px, 6.2vw, 82px); line-height: 1; letter-spacing: -.02em; font-weight: 700; }
+#title p { margin: 16px 0 22px; max-width: 34ch; font-size: clamp(17px, 1.6vw, 21px); color: var(--dim); }
+button { font: inherit; color: inherit; cursor: pointer; }
+#enter { background: var(--amber); color: #24130a; border: 0; border-radius: 999px; padding: 13px 26px; font-weight: 700; }
+#panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 60px clamp(16px, 4vw, 48px) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(12,8,6,.82)); display: none; }
+.inside #panel { display: block; }
+.inside #title { display: none; }
+#caption { margin: 0 0 14px; max-width: 62ch; font-size: clamp(17px, 1.5vw, 20px); text-wrap: pretty; }
+#row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: space-between; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+nav button { background: none; border: 0; padding: 8px 0; color: var(--dim); border-bottom: 2px solid transparent; }
+nav button[aria-current=true] { color: var(--ink); border-color: var(--amber); }
+#tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--dim); font-size: 16px; }
+#tools button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+#warmth { width: 130px; accent-color: var(--amber); vertical-align: middle; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<section id="title">
+  <h1>Smaller Than Snow</h1>
+  <p>Shrink to eight millimetres and walk through an engine that runs on snow.</p>
+  <button id="enter" type="button">Walk in</button>
+</section>
+<section id="panel">
+  <p id="caption" aria-live="polite"></p>
+  <div id="row">
+    <nav aria-label="Places"></nav>
+    <div id="tools">
+      <label>Room <input id="warmth" type="range" min="8" max="30" value="20"> <span id="reading">20 °C</span></label>
+      <button id="refill" type="button">Refill the snow</button>
+      <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    </div>
+  </div>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

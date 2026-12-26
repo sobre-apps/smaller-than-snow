@@ -1,0 +1,12 @@
+{
+  "name": "smaller-than-snow",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=docs/app.js",
+    "start": "esbuild src/main.js --bundle --format=esm --outfile=docs/app.js --servedir=docs"
+  },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "esbuild": "^0.28.2", "iwer": "^2.10.0", "playwright-core": "^1.66.1" }
+}
