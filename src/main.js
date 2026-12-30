@@ -303,7 +303,8 @@ const veil = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.7), new THREE.ShaderM
     float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
     void main() {
       float r = length(vAt); float a = atan(vAt.y, vAt.x);
-      float rush = n2(vec2(a * 9.0, r * 5.0 - now * 9.0)) * 0.6 + n2(vec2(a * 26.0, r * 9.0 - now * 15.0)) * 0.4;
+      float b = a < 0.0 ? a + 6.2831853 : a; float side = smoothstep(2.1, 2.9, abs(a)); // no seam where the angle starts again
+      float rush = mix(n2(vec2(a * 9.0, r * 5.0 - now * 9.0)), n2(vec2(b * 9.0, r * 5.0 - now * 9.0)), side) * 0.6 + mix(n2(vec2(a * 26.0, r * 9.0 - now * 15.0)), n2(vec2(b * 26.0, r * 9.0 - now * 15.0)), side) * 0.4;
       float cover = smoothstep(1.25 - shut * 1.75, 1.75 - shut * 1.75, r * 0.75 + rush * 0.55 + 0.2);
       if (cover < 0.004) discard;
       gl_FragColor = vec4(mix(vec3(0.62, 0.8, 0.95), vec3(0.97, 0.99, 1.0), rush), cover);
