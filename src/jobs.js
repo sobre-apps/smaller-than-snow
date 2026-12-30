@@ -502,7 +502,7 @@ export function makeJobs({ world, machine, snow, lake, M, sound, base }) {
         S.ice.got++;
         marks.ice(a.s.p.clone(), a.s.n, 2.6);
         marks.ice(a.s.p.clone().add(V(0.9, 0.4, -0.7).projectOnPlane(a.s.n)), a.s.n, 1.9);
-        bits.burst(a.p, 16, { size: 0.5, speed: 13, lift: 2, color: '#f6faff', away: a.s.n });
+        bits.burst(a.p, 24, { size: 0.24, speed: 13, lift: 2, color: '#f6faff', away: a.s.n });
         sound.splat();
         if (done('ice')) sound.rush(1.5);
       }, 1.25);
@@ -595,8 +595,9 @@ export function makeJobs({ world, machine, snow, lake, M, sound, base }) {
   // A snowball anywhere: `hit` comes from a ray on the real shapes
   function splat(where, p, n) {
     marks[where](where === 'table' ? p : p.clone().setY(p.y - base()), n, (where === 'ice' ? 1.1 : 1.7) + Math.random() * 0.8);
-    bits.burst(p, 9, { size: 0.42, speed: 10, lift: 2, color: '#f6faff', away: n });
+    bits.burst(p, 14, { size: where === 'ice' ? 0.24 : 0.4, speed: 10, lift: 2, color: '#f6faff', away: n });
     sound.splat();
   }
-  return { S, done, aim, act, step, finish, blocked, toss, splat, draught, bits, wheel, left, spots, plugs, wedges, sheets, blades, wipe, onSheet };
+  const redraw = () => { drawJam(); drawPlugs(); };
+  return { redraw, S, done, aim, act, step, finish, blocked, toss, splat, draught, bits, wheel, left, spots, plugs, wedges, sheets, blades, wipe, onSheet };
 }

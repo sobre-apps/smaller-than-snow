@@ -6,9 +6,16 @@ export function makeSound() {
   let wind = null;
   let scrape = null;
 
-  function start() {
+  // For a film, the sounds are written into an offline context, each at its own time
+  let film = false;
+  let shift = 0;
+  const clock = () => ctx.currentTime + shift;
+  const live = () => !!ctx && (film || ctx.state === 'running');
+
+  function start(given) {
     if (ctx) { ctx.resume(); return; }
-    ctx = new AudioContext();
+    film = !!given?.startRendering;
+    ctx = film ? given : new AudioContext();
     out = ctx.createGain();
     out.gain.value = 0.9;
     out.connect(ctx.destination);
@@ -39,8 +46,8 @@ export function makeSound() {
 
   // A short burst of filtered noise
   function burst(type, freq, q, loud, long, to = freq) {
-    if (!ctx || ctx.state !== 'running') return;
-    const t = ctx.currentTime;
+    if (!live()) return;
+    const t = clock();
     const s = ctx.createBufferSource();
     s.buffer = noise;
     const f = ctx.createBiquadFilter();
@@ -56,8 +63,8 @@ export function makeSound() {
     s.start(t, Math.random() * 2, long + 0.05);
   }
   function tone(type, from, to, loud, long, wait = 0) {
-    if (!ctx || ctx.state !== 'running') return;
-    const t = ctx.currentTime + wait;
+    if (!live()) return;
+    const t = clock() + wait;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
@@ -73,10 +80,11 @@ export function makeSound() {
 
   return {
     start,
-    get on() { return !!ctx && ctx.state === 'running'; },
+    at(t) { shift = t; },
+    get on() { return live(); },
     toggle() { if (!ctx) start(); else if (ctx.state === 'running') ctx.suspend(); else ctx.resume(); },
-    wind(v) { if (ctx) wind.gain.setTargetAtTime(v, ctx.currentTime, 0.1); },
-    scrape(v) { if (ctx) scrape.gain.setTargetAtTime(v, ctx.currentTime, v ? 0.02 : 0.08); },
+    wind(v) { if (ctx) wind.gain.setTargetAtTime(v, clock(), 0.1); },
+    scrape(v) { if (ctx) scrape.gain.setTargetAtTime(v, clock(), v ? 0.02 : 0.08); },
     drop(near = 1) { tone('sine', 500 + Math.random() * 500, 1200 + Math.random() * 900, 0.09 * near, 0.24); },
     crack(big = 1) { burst('highpass', 1800, 0.7, 0.32 * big, 0.07); burst('bandpass', 900, 2.5, 0.4 * big, 0.12, 400); for (let i = 0; i < 3 * big; i++) tone('sine', 2600 + Math.random() * 2600, 2300 + Math.random() * 2000, 0.03, 0.12 + Math.random() * 0.2, Math.random() * 0.12); },
     throwing() { burst('bandpass', 500, 1.2, 0.07, 0.22, 1300); },

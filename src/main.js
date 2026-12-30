@@ -326,7 +326,7 @@ function onward() {
   if (!canGo()) return;
   if (place < 5) fly(goesTo());
   else if (renderer.xr.isPresenting) fly(0, () => { wandering = true; });
-  else fly(0, () => { shrink = 0.999; growing = true; document.body.classList.remove('inside'); });
+  else fly(0, () => { shrink = 0.999; growing = true; document.body.classList.add('going'); document.body.classList.remove('inside'); });
 }
 // Where the draught blows: on free ground, ahead of the visitor if possible
 function draughtSpot() {
@@ -615,6 +615,11 @@ const soundButton = document.getElementById('sound');
 const showSound = () => { soundButton.setAttribute('aria-pressed', String(sound.on)); soundButton.textContent = sound.on ? 'Sound on' : 'Sound off'; };
 soundButton.addEventListener('click', () => { sound.toggle(); setTimeout(showSound, 120); });
 
+const hum = () => {
+  sound.wind(place === 2 ? 0.03 + Math.min(0.4, Math.abs(gust) * 0.1) : 0.03);
+  sound.scrape(scraped > 0 ? 0.14 : 0);
+};
+
 // ---------- Start ----------
 size();
 go(Number(params.get('place') || 0));
@@ -651,7 +656,7 @@ window.world = {
     renderer.render(scene, camera);
   },
   lines: () => ({ back: new THREE.Color('#0d2747'), material: new THREE.MeshBasicMaterial({ color: '#8fc4ff', wireframe: true, transparent: true, opacity: 0.17, depthWrite: false, fog: false }) }), // the drawing under the picture
-  frame, go, fly, onward, press, tap, push, jobs, screenRay, hand, sound, look: () => ({ place, running, wandering, speed, left, angle, flight: !!flight, shrink, x: me.x, y: me.y, caption: caption.textContent, task: taskLine.textContent, next: nextButton.hidden ? '' : nextButton.textContent }), setWarmth, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
+  frame, go, fly, onward, press, tap, push, jobs, screenRay, hand, sound, hum, look: () => ({ place, running, wandering, speed, left, angle, flight: !!flight, shrink, x: me.x, y: me.y, caption: caption.textContent, task: taskLine.textContent, next: nextButton.hidden ? '' : nextButton.textContent }), setWarmth, me, PLACES, renderer, rig, scene, camera, signs, set(o) { if ('left' in o) left = o.left; if ('warmth' in o) warmth = o.warmth; if ('angle' in o) angle = o.angle; if ('shrink' in o) shrink = o.shrink; },
 };
 // Smooth on any machine: the picture gets a little softer when the machine cannot follow, and sharper when it can
 const best = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -683,8 +688,7 @@ if (!still) {
     const buried = PLACES[place].id === 'ice' || PLACES[place].id === 'lake'; // the lamp does not reach there
     renderer.shadowMap.needsUpdate = turnOf++ % (buried ? 60 : renderer.xr.isPresenting ? 8 : 3) === 0; // the shadows move slowly
     frame(dt);
-    sound.wind(place === 2 ? 0.03 + Math.min(0.4, Math.abs(gust) * 0.1) : 0.03);
-    sound.scrape(scraped > 0 ? 0.14 : 0);
+    hum();
     renderer.render(scene, camera);
   });
 }
