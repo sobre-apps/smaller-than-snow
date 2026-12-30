@@ -7,7 +7,7 @@ import { bump, inArm } from './room.js';
 import { flakeOutline, spin } from './shapes.js';
 
 // One blade of frost: a flat six-sided crystal with a ridge down its middle, one unit high
-function blade() {
+export function blade() {
   const side = [[0, 0], [0.13, 0.16], [0.17, 0.5], [0.11, 0.8], [0, 1]];
   const pos = [];
   const push = (...p) => p.forEach((q) => pos.push(...q));

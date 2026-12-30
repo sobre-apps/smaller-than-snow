@@ -76,5 +76,6 @@ export function makeLake(holes, legs) {
     beads.instanceMatrix.needsUpdate = true;
     return level;
   }
-  return { group, step, water, get level() { return level; } };
+  function ring(x, z, at) { rings[next].set(x, z, at); next = (next + 1) % RINGS; }
+  return { group, step, water, ring, get level() { return level; } };
 }

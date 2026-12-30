@@ -171,6 +171,23 @@ export function makeMaterials() {
   };
   M.warm.roughnessMap = brushed;
   M.warm.roughness = 0.62;
+  // White frost all over the copper while the engine is stopped. chill: 0 (none) to 1
+  M.chill = { value: 0 };
+  M.warm.customProgramCacheKey = () => 'chill';
+  M.warm.onBeforeCompile = (s) => {
+    s.uniforms.chill = M.chill;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOwn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwn = position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vOwn; uniform float chill;${NOISE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float rime = 0.0;
+        if (chill > 0.0) {
+          rime = smoothstep(1.02 - chill, 1.34 - chill, frostNoise(vOwn * 0.9) + 0.22 * noise3(vOwn * 9.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.92, 1.0) * (0.7 + 0.4 * noise3(vOwn * 14.0)), rime);
+        }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.9, rime);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, rime);');
+  };
   M.foam.bumpMap = cells(192, 150, 11);
   M.foam.bumpMap.repeat.set(96, 35);
   M.foam.bumpScale = 0.9;
